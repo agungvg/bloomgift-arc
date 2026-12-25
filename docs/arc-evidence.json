@@ -1,0 +1,13 @@
+{
+  "ts_utc": "2026-12-25T10:44:28.014029+00:00",
+  "rpc": "https://rpc.testnet.arc.io",
+  "chainId": 5042002,
+  "block": 79172552,
+  "gasPrice_gwei": 25.0,
+  "usdc_erc20": "0x3600000000000000000000000000000000000000",
+  "usdc_symbol": "USDC",
+  "usdc_decimals": 6,
+  "usdc_code_bytes": 1798,
+  "transfer_fee_usd_est": 0.000525
+}
+OK: Arc Testnet live, USDC is native gas + 6-dec ERC-20 face

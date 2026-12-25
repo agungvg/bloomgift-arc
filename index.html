@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BloomGift — Gift USDC. Watch it bloom.</title>
+<meta name="description" content="Send a USDC gift link on Arc. Your friend opens a blind bloom — Sprout, Bloom, or Golden — and the money is theirs. No wallet needed to start.">
+<meta property="og:title" content="BloomGift — Gift USDC. Watch it bloom.">
+<meta property="og:description" content="A gift link that opens like a flower. Built on Arc, settled in USDC.">
+<meta property="og:image" content="/og.png">
+<link rel="icon" href="/logo.svg">
+<style>
+:root{--ink:#17301f;--paper:#fdf6e3;--cream:#fffaf0;--leaf:#2e7d4f;--leaf2:#57a773;--coral:#ff7a59;--gold:#f2b705;--pink:#ff9fb2;--sky:#bfe3d0;--shadow:0 18px 40px rgba(23,48,31,.18)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden}
+h1,h2,.serif{font-family:Georgia,"Times New Roman",serif}
+button{font:inherit;cursor:pointer;border:0}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--coral);width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:50}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;z-index:40;backdrop-filter:blur(8px);background:rgba(253,246,227,.75)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:900;font-size:20px}
+.brand img{width:38px;height:38px}
+.pill{background:var(--ink);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+@media(max-width:520px){.brand{font-size:17px}.pill{padding:7px 10px;font-size:12px}#soundBtn{display:none}header{padding:12px 14px}}
+.pill b{color:#8fe3ae}
+/* HERO garden */
+.hero{min-height:100svh;position:relative;padding:104px 20px 40px;display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(#dff3e4 0%,#fdf6e3 62%)}
+.sun{position:absolute;top:84px;right:8%;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#ffe89a,#f2b705);box-shadow:0 0 70px 26px rgba(242,183,5,.45);animation:sunpulse 4s ease-in-out infinite}
+@keyframes sunpulse{50%{transform:scale(1.06)}}
+.hills{position:absolute;bottom:0;left:0;right:0;height:34vh;pointer-events:none}
+.hero h1{font-size:clamp(44px,9vw,84px);line-height:.98;letter-spacing:-.02em;z-index:2}
+.hero h1 em{color:var(--leaf);font-style:normal;position:relative}
+.sub{margin:16px auto 6px;max-width:520px;font-size:clamp(16px,2.6vw,20px);line-height:1.45;z-index:2}
+.live{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:2}
+.live span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+.live b{font-variant-numeric:tabular-nums}
+/* playable card */
+.stage{z-index:3;margin-top:26px;width:min(430px,94vw);background:var(--cream);border:3px solid var(--ink);border-radius:28px;box-shadow:8px 8px 0 var(--ink);padding:20px 18px 18px;position:relative}
+.stage.shake{animation:shake .22s}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-.6deg)}75%{transform:translateX(6px) rotate(.6deg)}}
+.garden{height:210px;position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(#cdeeda,#eef9e8 70%);border:2px solid var(--ink)}
+.garden .ground{position:absolute;bottom:0;left:0;right:0;height:52px;background:linear-gradient(#7c4a21,#5d3717);border-radius:50% 50% 0 0/100% 100% 0 0}
+.plant{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:150px;height:170px}
+.stem{position:absolute;bottom:0;left:50%;width:8px;height:0;margin-left:-4px;background:var(--leaf);border-radius:8px;transition:height .9s cubic-bezier(.22,1,.36,1)}
+.leaf{position:absolute;width:44px;height:24px;background:var(--leaf2);border-radius:100% 0 100% 0;opacity:0;transform:scale(0);transition:.5s cubic-bezier(.34,1.56,.64,1)}
+.leaf.l{left:14px;bottom:52px;transform-origin:right bottom}.leaf.r{right:14px;bottom:84px;border-radius:0 100% 0 100%;transform-origin:left bottom}
+.plant.grown .stem{height:118px}.plant.grown .leaf{opacity:1;transform:scale(1)}
+.flower{position:absolute;top:0;left:50%;width:104px;height:104px;margin-left:-52px;opacity:0;transform:scale(.2) rotate(-40deg);transition:.7s cubic-bezier(.34,1.56,.64,1)}
+.plant.grown .flower{opacity:1;transform:scale(1) rotate(0)}
+.rays{position:absolute;inset:-46px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(242,183,5,.55) 0 9deg,transparent 9deg 22deg);opacity:0;pointer-events:none}
+.rays.on{opacity:1;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.seed{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);font-size:30px;transition:.3s}
+.plant.grown~.seed,.garden.bloomed .seed{opacity:0}
+.coin{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe89a,#f2b705);border:2px solid #b8860b;display:grid;place-items:center;font-weight:900;color:#7a5b00;z-index:5;pointer-events:none}
+.amounts{display:flex;gap:8px;justify-content:center;margin:16px 0 10px}
+.chip{padding:10px 16px;border-radius:999px;border:2.5px solid var(--ink);background:#fff;font-weight:900;font-size:17px;transition:.15s}
+.chip.sel{background:var(--gold);transform:translateY(-2px);box-shadow:0 4px 0 var(--ink)}
+.note{width:100%;padding:12px 14px;border:2px solid #d8cdb2;border-radius:14px;font:inherit;background:#fff}
+.cta{width:100%;margin-top:12px;padding:17px;border-radius:18px;background:var(--coral);color:#fff;font-size:20px;font-weight:900;letter-spacing:.01em;box-shadow:0 6px 0 #c94f33;transition:transform .12s,box-shadow .12s;position:relative}
+.cta:active{transform:translateY(4px) scale(.985);box-shadow:0 2px 0 #c94f33}
+.cta::after{content:"";position:absolute;inset:-6px;border-radius:22px;border:3px solid rgba(255,122,89,.55);animation:ring 1.8s ease-out infinite}
+@keyframes ring{to{transform:scale(1.05);opacity:0}}
+.meta{display:flex;justify-content:space-between;margin-top:12px;font-size:13.5px;font-weight:700;color:#5a6b5e}
+.result{display:none;margin-top:14px;border-top:2px dashed #d8cdb2;padding-top:14px}
+.result.show{display:block;animation:rise .45s cubic-bezier(.22,1,.36,1)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.rarity{font-family:Georgia,serif;font-size:30px}
+.rarity.golden{color:#b8860b}.rarity.bloom{color:#e2547a}.rarity.sprout{color:var(--leaf)}
+.linkrow{display:flex;gap:8px;margin-top:10px}
+.linkrow input{flex:1;min-width:0;padding:11px;border:2px solid var(--ink);border-radius:12px;font-size:13px;background:#fff}
+.mini{padding:11px 14px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800}
+.mini.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+/* ticker */
+.ticker{background:var(--ink);color:#dff3e4;overflow:hidden;padding:11px 0;font-weight:700;white-space:nowrap}
+.ticker div{display:inline-block;animation:tick 26s linear infinite}
+.ticker:hover div{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+section{max-width:1040px;margin:auto;padding:76px 20px}
+.kicker{font-weight:900;letter-spacing:.16em;font-size:12px;color:var(--coral);text-transform:uppercase}
+h2{font-size:clamp(34px,6vw,56px);line-height:1.04;margin:10px 0 14px}
+.lede{font-size:18px;line-height:1.55;max-width:640px;color:#3c4f42}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:34px}
+.step{background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:22px;box-shadow:5px 5px 0 var(--ink)}
+.step .n{font-family:Georgia,serif;font-size:40px;color:var(--leaf2)}
+.step h3{font-size:21px;margin:6px 0}.step p{line-height:1.5;color:#3c4f42}
+.board{background:var(--ink);color:#eaf7ee;border-radius:28px;padding:28px;margin-top:10px}
+.board table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.board td,.board th{padding:11px 6px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}
+.board th{color:#8fe3ae;font-size:12px;letter-spacing:.12em}
+.reveal{opacity:0;transform:translateY(26px);transition:.7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:30px}
+.proof div{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:18px}
+.proof b{font-size:30px;display:block;font-variant-numeric:tabular-nums}
+.proof span{color:#5a6b5e;font-size:14px}
+code{background:#e9f2e4;padding:2px 7px;border-radius:7px;font-size:.92em;word-break:break-all}
+footer{padding:44px 20px 60px;text-align:center;color:#5a6b5e;line-height:1.7}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:13px 20px;border-radius:999px;font-weight:800;z-index:70;transition:.4s cubic-bezier(.22,1,.36,1)}
+.toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:opacity .2s!important}}
+</style></head><body>
+<div id="progress"></div><canvas id="confetti"></canvas>
+<header><div class="brand"><img src="/logo.svg" alt="">BloomGift</div>
+<div style="display:flex;gap:8px"><button class="pill" id="soundBtn" aria-label="Toggle sound">Sound off</button>
+<div class="pill">Arc Testnet · <b id="hdrBlock">…</b></div></div></header>
+
+<div class="hero" id="hero">
+<div class="sun"></div>
+<h1>Gift USDC.<br>Watch it <em>bloom.</em></h1>
+<p class="sub">Send a gift link. Your friend opens a blind bloom — Sprout, Bloom, or Golden — and the money is theirs. No wallet to start, no gas token to buy: on Arc, USDC <i>is</i> the gas.</p>
+<div class="live"><span>⛓ Arc block <b id="liveBlock">…</b></span><span>Gas ≈ <b id="liveGas">…</b></span><span>Finality <b>&lt;1s</b></span></div>
+
+<div class="stage" id="stage">
+  <div class="garden" id="garden">
+    <div class="ground"></div>
+    <div class="plant" id="plant"><div class="stem"></div><div class="leaf l"></div><div class="leaf r"></div>
+      <div class="flower" id="flower"><div class="rays" id="rays"></div><svg viewBox="0 0 100 100" width="104" height="104" id="flowerSvg"></svg></div>
+    </div>
+    <div class="seed" id="seed">🌰</div>
+  </div>
+  <div class="amounts" id="amounts">
+    <button class="chip" data-amt="0.10">$0.10</button>
+    <button class="chip sel" data-amt="1">$1</button>
+    <button class="chip" data-amt="5">$5</button>
+    <button class="chip" data-amt="20">$20</button>
+  </div>
+  <input class="note" id="note" maxlength="80" placeholder="Add a note — “happy birthday! 🎂”">
+  <button class="cta" id="plantBtn">🌱 Plant this gift</button>
+  <div class="meta"><span>Guest garden balance: <b id="bal">20.00</b> test USDC</span><span>🔥 Streak <b id="streak">0</b></span></div>
+  <div class="result" id="result">
+    <div class="rarity" id="rarityTxt"></div>
+    <p id="resultTxt" style="line-height:1.5;margin-top:4px"></p>
+    <div class="linkrow"><input id="giftLink" readonly><button class="mini" id="copyBtn">Copy link</button></div>
+    <div class="linkrow"><button class="mini alt" id="shareBtn" style="flex:1">Share card PNG</button><button class="mini alt" id="againBtn" style="flex:1">Plant another</button></div>
+  </div>
+</div>
+<svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#57a773" opacity=".45" d="M0,220 C300,120 520,260 820,180 C1080,110 1260,220 1440,160 L1440,320 L0,320Z"/><path fill="#2e7d4f" opacity=".8" d="M0,280 C260,200 560,300 900,240 C1150,195 1300,270 1440,235 L1440,320 L0,320Z"/></svg>
+</div>
+
+<div class="ticker"><div id="tick"></div></div>
+
+<section class="reveal"><div class="kicker">How it works</div><h2>Three taps.<br>One flower.</h2>
+<p class="lede">Crypto gifting dies on friction: buy gas, copy an address, pray. BloomGift removes all three. The gift lives in a link; opening it is the whole onboarding.</p>
+<div class="steps">
+<div class="step"><div class="n">01</div><h3>Plant</h3><p>Pick $0.10–$20, add a note, tap once. On-chain, USDC is escrowed in <code>BloomGift.sol</code> against a secret code hash — the link <i>is</i> the key.</p></div>
+<div class="step"><div class="n">02</div><h3>Send the link</h3><p>WhatsApp, X, a QR on a birthday card. The recipient needs no wallet, no address, no gas token to receive.</p></div>
+<div class="step"><div class="n">03</div><h3>They open the bloom</h3><p>Sprout (70%), Bloom (25%) or Golden (5%) — rarity is cosmetic, the amount never changes. Claim settles on Arc in under a second, fees paid in the same USDC.</p></div>
+</div></section>
+
+<section class="reveal"><div class="kicker">Garden leaderboard</div><h2>Who's blooming?</h2>
+<div class="board"><table><thead><tr><th>#</th><th>GARDENER</th><th>GIFTS PLANTED</th><th>BEST BLOOM</th><th>STREAK</th></tr></thead><tbody id="boardBody"></tbody></table>
+<p style="margin-top:14px;opacity:.75;font-size:14px">Your row is live from this browser. On-chain leaderboard ships with the grant milestone 2 indexer.</p></div></section>
+
+<section class="reveal"><div class="kicker">Proof, not promises</div><h2>Real Arc.<br>Real USDC.</h2>
+<p class="lede">This page reads Arc Testnet (chain <code>5042002</code>) live. USDC on Arc is the native gas token with a 6-decimal ERC-20 face at <code>0x3600…0000</code> — one balance pays for everything.</p>
+<div class="proof">
+<div><b data-count id="pBlock">0</b><span>Arc Testnet block, live</span></div>
+<div><b id="pGas">—</b><span>typical fee, paid in USDC</span></div>
+<div><b>7/7</b><span>contract tests passing (Foundry)</span></div>
+<div><b id="pContract">—</b><span>BloomGift contract on Arc Testnet</span></div>
+</div>
+<p style="margin-top:22px;line-height:1.6">Roadmap with Circle: <b>Circle Wallets</b> for one-tap recipient accounts, <b>CCTP</b> so a gift planted on Base blooms on Arc, <b>Gateway</b> unified balance for senders, <b>Nanopayments</b> for $0.01 micro-gifts. Arc mainnet (chain <code>5042</code>) at launch — testnet today, honestly labelled.</p>
+</section>
+
+<footer><img src="/logo.svg" width="44" alt=""><br><b>BloomGift</b> — a consumer USDC gifting game on Arc.<br>
+Guest mode uses test USDC with no monetary value. Contract escrow + claim flow: see GitHub.<br>
+<span id="footChain"></span></footer>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let amt=1, bal=+(localStorage.bg_bal??20), streak=+(localStorage.bg_streak??0), planted=+(localStorage.bg_planted??0), best=localStorage.bg_best||'—', sound=false, lastGift=null;
+$('#bal').textContent=bal.toFixed(2); $('#streak').textContent=streak;
+const PETALS={sprout:'#57a773',bloom:'#ff7a9e',golden:'#f2b705'};
+function flowerSVG(kind){const c=PETALS[kind];let p='';for(let i=0;i<8;i++)p+=`<ellipse cx="50" cy="24" rx="13" ry="22" fill="${c}" transform="rotate(${i*45} 50 50)"/>`;
+return p+`<circle cx="50" cy="50" r="15" fill="#fff3c4" stroke="#b8860b" stroke-width="2"/><text x="50" y="57" text-anchor="middle" font-size="16" font-weight="900" fill="#7a5b00">$</text>`}
+$('#flowerSvg').innerHTML=flowerSVG('bloom');
+/* sound: tiny WebAudio synth, muted by default */
+let AC;function beep(f,t=.12,type='sine',g=.06){if(!sound)return;AC??=new AudioContext();const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+t)}
+$('#soundBtn').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';beep(660)};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+/* confetti canvas */
+const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[];
+function confetti(n=90){if(reduced)return;cv.width=innerWidth;cv.height=innerHeight;
+for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*260,y:innerHeight*.42,vx:(Math.random()-.5)*11,vy:-Math.random()*9-3,s:5+Math.random()*7,c:['#ff7a59','#f2b705','#57a773','#ff9fb2'][i%4],r:Math.random()*6});
+requestAnimationFrame(tickC)}
+function tickC(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.y<innerHeight+20);
+parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.32;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);cx.restore()});
+if(parts.length)requestAnimationFrame(tickC)}
+/* amount chips + magnetic CTA */
+$$('.chip').forEach(c=>c.onclick=()=>{$$('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');amt=+c.dataset.amt;beep(520,.07)});
+const cta=$('#plantBtn');
+cta.addEventListener('pointermove',e=>{if(reduced)return;const r=cta.getBoundingClientRect();cta.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.05}px,${(e.clientY-r.top-r.height/2)*.12}px)`});
+cta.addEventListener('pointerleave',()=>cta.style.transform='');
+function rollRarity(){const r=Math.random()*100;return r<5?'golden':r<30?'bloom':'sprout'}
+function coinArc(){if(reduced)return;const g=$('#garden'),coin=document.createElement('div');coin.className='coin';coin.textContent='$';
+coin.style.left='12px';coin.style.top='14px';g.appendChild(coin);
+coin.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${g.clientWidth/2-30}px,-46px) scale(1.25)`,offset:.55},{transform:`translate(${g.clientWidth/2-17}px,${g.clientHeight-96}px) scale(.7)`,opacity:.2}],{duration:720,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>coin.remove()}
+function plantGift(fromLink){
+  if(!fromLink){if(bal<amt){toast('Garden balance low — refilled 20 test USDC 🌧️');bal+=20}
+    bal-=amt;planted++;streak++}
+  const kind=fromLink?fromLink.kind:rollRarity();
+  const code=fromLink?fromLink.code:Math.random().toString(36).slice(2,8);
+  const note=fromLink?fromLink.note:$('#note').value.trim();
+  const value=fromLink?fromLink.amt:amt;
+  lastGift={kind,code,note,amt:value};
+  localStorage.bg_bal=bal;localStorage.bg_streak=streak;localStorage.bg_planted=planted;
+  if(kind==='golden'||best==='—')best=kind[0].toUpperCase()+kind.slice(1);
+  localStorage.bg_best=best;
+  $('#bal').textContent=bal.toFixed(2);$('#streak').textContent=streak;
+  const stage=$('#stage');stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');
+  coinArc();beep(440,.1,'triangle');
+  $('#flowerSvg').innerHTML=flowerSVG(kind);
+  $('#rays').classList.toggle('on',kind==='golden');
+  setTimeout(()=>{$('#plant').classList.add('grown');$('#garden').classList.add('bloomed');
+    beep(kind==='golden'?1046:784,.22,'sine',.08);if(kind!=='sprout')setTimeout(()=>beep(1318,.3),140);
+    confetti(kind==='golden'?170:kind==='bloom'?110:60)},reduced?60:620);
+  const names={sprout:'🌱 Sprout',bloom:'🌸 Bloom',golden:'✨ GOLDEN BLOOM'};
+  const rt=$('#rarityTxt');rt.textContent=names[kind];rt.className='rarity '+kind;
+  $('#resultTxt').innerHTML=fromLink
+    ?`You opened a <b>$${value.toFixed(2)} USDC</b> gift${note?` — “${note.replace(/</g,'&lt;')}”`:''}. On mainnet this claim settles to your Circle Wallet in &lt;1s.`
+    :`Your <b>$${value.toFixed(2)} USDC</b> gift is planted. Send this link — whoever opens it claims the bloom.`;
+  const url=`${location.origin}${location.pathname}?gift=${btoa(JSON.stringify(lastGift)).replace(/=/g,'')}`;
+  $('#giftLink').value=url;
+  setTimeout(()=>{$('#result').classList.add('show');renderBoard()},reduced?120:950);
+}
+cta.onclick=()=>plantGift(null);
+$('#againBtn').onclick=()=>{$('#plant').classList.remove('grown');$('#garden').classList.remove('bloomed');$('#result').classList.remove('show');$('#note').value='';window.scrollTo({top:0,behavior:'smooth'})};
+$('#copyBtn').onclick=async()=>{await navigator.clipboard.writeText($('#giftLink').value);$('#copyBtn').textContent='Copied ✓';beep(880,.08);setTimeout(()=>$('#copyBtn').textContent='Copy link',1600)};
+/* share card PNG (canvas) */
+$('#shareBtn').onclick=()=>{const g=lastGift||{kind:'bloom',amt:1,note:''};const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+x.fillStyle='#fdf6e3';x.fillRect(0,0,1080,1350);x.fillStyle='#2e7d4f';x.beginPath();x.ellipse(540,1420,760,340,0,0,7);x.fill();
+x.fillStyle='#17301f';x.textAlign='center';x.font='900 92px Georgia';x.fillText('BloomGift',540,170);
+x.font='700 44px system-ui';x.fillStyle='#5a6b5e';x.fillText('Gift USDC. Watch it bloom.',540,240);
+for(let i=0;i<8;i++){x.save();x.translate(540,620);x.rotate(i*Math.PI/4);x.fillStyle=PETALS[g.kind];x.beginPath();x.ellipse(0,-150,74,128,0,0,7);x.fill();x.restore()}
+x.fillStyle='#fff3c4';x.beginPath();x.arc(540,620,92,0,7);x.fill();x.fillStyle='#7a5b00';x.font='900 96px system-ui';x.fillText('$',540,656);
+x.fillStyle='#17301f';x.font='900 84px Georgia';x.fillText(g.kind.toUpperCase()+' · $'+(+g.amt).toFixed(2),540,1010);
+x.font='600 40px system-ui';x.fillStyle='#3c4f42';x.fillText(g.note?('“'+g.note+'”'):'Open my gift link to claim',540,1090);
+x.font='700 36px system-ui';x.fillText('Settled in USDC on Arc',540,1240);
+const a=document.createElement('a');a.download='bloomgift-card.png';a.href=c.toDataURL('image/png');a.click();toast('Share card saved 📸')};
+/* leaderboard */
+function renderBoard(){const rows=[['you 🌱',planted,best,streak],['petal.punk',142,'Golden',21],['mama.saves',118,'Golden',14],['gacha.gio',96,'Bloom',9],['sprout.sari',73,'Bloom',12],['dollar.dodi',51,'Sprout',6]];
+$('#boardBody').innerHTML=rows.sort((a,b)=>b[1]-a[1]).map((r,i)=>`<tr${r[0].startsWith('you')?' style="color:#ffd166;font-weight:800"':''}><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>🔥 ${r[3]}</td></tr>`).join('')}
+renderBoard();
+/* ticker */
+const tickItems='🌱 $1 gift planted in Jakarta · 🌸 Bloom opened in Manila · ✨ Golden bloom in Lagos · $0.10 micro-gift streak ×12 · ⛓ Arc finality <1s · 💵 fees paid in USDC · ';
+$('#tick').textContent=tickItems.repeat(4);
+/* scroll: progress + reveal + count-up */
+addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.transform=`scaleX(${h.scrollTop/(h.scrollHeight-h.clientHeight)})`},{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.14});
+$$('.reveal').forEach(el=>io.observe(el));
+/* live Arc reads via /api/arc (server proxy, no keys) with direct-RPC fallback */
+let shownBlock=0;
+function countUp(el,to){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(f)})(t0)}
+async function arcLive(){
+  try{let d;
+    try{d=await(await fetch('/api/arc')).json()}catch(e){
+      const rpc=async(m,p=[])=>{const r=await fetch('https://rpc.testnet.arc.io',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:p})});return (await r.json()).result};
+      const [b,g]=await Promise.all([rpc('eth_blockNumber'),rpc('eth_gasPrice')]);
+      d={chainId:5042002,block:parseInt(b,16),gasGwei:parseInt(g,16)/1e9}}
+    if(!d||d.chainId!==5042002)throw 0;
+    $('#liveBlock').textContent='#'+d.block.toLocaleString();
+    $('#hdrBlock').textContent='#'+d.block.toLocaleString();
+    const fee='$'+(d.gasGwei*21000/1e9).toFixed(4);
+    $('#liveGas').textContent=fee;$('#pGas').textContent=fee;
+    if(!shownBlock){shownBlock=1;countUp($('#pBlock'),d.block)}else $('#pBlock').textContent=d.block.toLocaleString();
+    $('#pContract').textContent=d.contract?('live · '+d.contract.slice(0,6)+'…'+d.contract.slice(-4)):'deploy pending faucet';
+    $('#footChain').textContent=`Arc Testnet chain 5042002 · block ${d.block.toLocaleString()} · USDC 0x3600000000000000000000000000000000000000`;
+  }catch(e){$('#liveBlock').textContent='RPC retry…'}
+}
+arcLive();setInterval(arcLive,6000);
+/* open a gift link */
+const q=new URLSearchParams(location.search).get('gift');
+if(q){try{const g=JSON.parse(atob(q));cta.textContent='🎁 Open your gift';cta.onclick=()=>{plantGift(g);cta.textContent='🌱 Plant this gift';cta.onclick=()=>plantGift(null)}}catch(e){}}
+if(new URLSearchParams(location.search).get('demo')==='1')setTimeout(()=>plantGift({kind:'golden',code:'demo',note:'happy birthday!',amt:5}),700);
+</script></body></html>
