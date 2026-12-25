@@ -9,6 +9,8 @@ buy: on **Arc**, USDC *is* the gas.
 ![BloomGift](og.png)
 
 ## Play in 10 seconds
+**Live: https://agungvg.github.io/bloomgift-arc/**
+
 Open the live site, pick $0.10 / $1 / $5 / $20, tap **Plant this gift**.
 Guest mode runs on test USDC with no monetary value. The reveal — pack shake,
 coin arc, plant growing, golden rays, confetti — is the product: gifting that
